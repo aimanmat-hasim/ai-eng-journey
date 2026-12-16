@@ -62,3 +62,27 @@ def build_finishers(runners):
 
 for f in build_finishers(runners):
     print(f["name"], f["finish_time"], f["pace"])
+
+
+
+def get_seconds(r):
+    return r["seconds"]
+
+finishers = build_finishers(runners)
+ranked = sorted(finishers, key =get_seconds)
+
+for no, r in enumerate(ranked, start=1):
+    print(no, r["name"], r["finish_time"], r["pace"]) 
+
+
+groups = {}
+for r in ranked :
+    cat = r["category"]
+    if cat not in groups:
+        groups[cat] = []
+        groups[cat].append(r)
+
+for cat in groups:
+    print(f"\n== {cat} ==")
+    for no, r in enumerate(groups[cat], start = 1):
+        print(no, r["name"], r["finish_time"], r["pace"])
