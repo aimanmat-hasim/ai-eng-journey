@@ -1,8 +1,8 @@
 import csv 
 
 def to_seconds(time_str):
-    h, m, s = time_str.split(":")
-    c = int(h)
+    h, m, s = time_str.split(":") # hour min second - nak kena list for split thingy 
+    c = int(h) # variable for operation
     d = int(m)
     e = int(s)
     return ((c*(60**2))+(d*60)+e)
@@ -47,16 +47,16 @@ print(finishers_per_category(runners))
 
 
 
-def build_finishers(runners):
-    finishers = []
+def build_finishers(runners): #nak build finisher 
+    finishers = [] # tempat kita simpan finisher list 
 
     for r in runners:
         stat = r["status"].strip()
-        if stat !="Finished":
+        if stat !="Finished": # kalau tak finished tak perlu nak update list 
             continue
 
-        r["seconds"] = to_seconds(r["finish_time"])
-        r["pace"] = pace(10,r["finish_time"])
+        r["seconds"] = to_seconds(r["finish_time"]) # from second csv , kita tukar ikut format kita 
+        r["pace"] = pace(10,r["finish_time"]) # similar thing like seconds 
         finishers.append(r)
     return finishers
 
@@ -72,17 +72,39 @@ finishers = build_finishers(runners)
 ranked = sorted(finishers, key =get_seconds)
 
 for no, r in enumerate(ranked, start=1):
+    r["rank"] = no
     print(no, r["name"], r["finish_time"], r["pace"]) 
 
 
-groups = {}
-for r in ranked :
+groups = {} # tempat kita accumulate it 
+for r in ranked : 
     cat = r["category"]
     if cat not in groups:
-        groups[cat] = []
-        groups[cat].append(r)
+        groups[cat] = []#use the define group 
+        
+    
+    groups[cat].append(r)
 
 for cat in groups:
     print(f"\n== {cat} ==")
+    r["cat_rank"] = no
     for no, r in enumerate(groups[cat], start = 1):
+        r["cat_rank"] = no 
         print(no, r["name"], r["finish_time"], r["pace"])
+
+
+with open("week-02/results_ranked.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, fieldnames=[
+        "rank", "cat_rank","bib", "name","category","finish_time","pace"
+    ])
+    writer.writeheader()
+    for r in ranked:
+        writer.writerow({
+            "rank": r["rank"],
+            "cat_rank":r["category"],
+            "bib": r["bib"],
+            "name": r["name"],
+            "category": r["category"],
+            "finish_time": r["finish_time"],
+            "pace": r["pace"], 
+        })
